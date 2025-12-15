@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Commands Cheatsheet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Theme Variables */
+        :root {
+            --transition-speed: 0.3s;
+        }
+
+        /* Dark Theme (Default) */
+        [data-theme="dark"] {
+            --primary: #0db7ed;
+            --primary-dark: #0996c7;
+            --primary-light: #5ed3f3;
+            --secondary: #1e3a5f;
+            --bg-body: #0a0e17;
+            --bg-card: #111827;
+            --bg-code: #1a1f2e;
+            --bg-sidebar: linear-gradient(180deg, #111827 0%, rgba(17, 24, 39, 0.95) 100%);
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-heading: #ffffff;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f59e0b;
+            --accent-pink: #ec4899;
+            --accent-red: #ef4444;
+            --border-color: #1e293b;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --glow: 0 0 20px rgba(13, 183, 237, 0.3);
+            --particle-opacity: 0.3;
+            --table-stripe: rgba(13, 183, 237, 0.05);
+            --search-bg: #111827;
+            --copy-btn-bg: rgba(13, 183, 237, 0.2);
+            --tag-bg: rgba(13, 183, 237, 0.2);
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --primary: #0077b6;
+            --primary-dark: #005f8a;
+            --primary-light: #00a8e8;
+            --secondary: #caf0f8;
+            --bg-body: #f0f9ff;
+            --bg-card: #ffffff;
+            --bg-code: #e0f2fe;
+            --bg-sidebar: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-heading: #0c4a6e;
+            --accent-green: #059669;
+            --accent-purple: #7c3aed;
+            --accent-orange: #d97706;
+            --accent-pink: #db2777;
+            --accent-red: #dc2626;
+            --border-color: #bae6fd;
+            --shadow-color: rgba(0, 119, 182, 0.1);
+            --glow: 0 0 20px rgba(0, 119, 182, 0.2);
+            --particle-opacity: 0.15;
+            --table-stripe: rgba(0, 119, 182, 0.05);
+            --search-bg: #ffffff;
+            --copy-btn-bg: rgba(0, 119, 182, 0.15);
+            --tag-bg: rgba(0, 119, 182, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            transition: opacity var(--transition-speed) ease;
+        }
+
+        [data-theme="dark"] .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(13, 183, 237, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.03) 0%, transparent 40%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        [data-theme="light"] .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(0, 119, 182, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(5, 150, 105, 0.04) 0%, transparent 40%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: var(--particle-opacity);
+            animation: float 15s infinite;
+            transition: opacity var(--transition-speed) ease;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 20s; }
+        .particle:nth-child(2) { left: 20%; animation-delay: 2s; animation-duration: 18s; }
+        .particle:nth-child(3) { left: 30%; animation-delay: 4s; animation-duration: 22s; }
+        .particle:nth-child(4) { left: 40%; animation-delay: 1s; animation-duration: 16s; }
+        .particle:nth-child(5) { left: 50%; animation-delay: 3s; animation-duration: 19s; }
+        .particle:nth-child(6) { left: 60%; animation-delay: 5s; animation-duration: 21s; }
+        .particle:nth-child(7) { left: 70%; animation-delay: 0.5s; animation-duration: 17s; }
+        .particle:nth-child(8) { left: 80%; animation-delay: 2.5s; animation-duration: 23s; }
+        .particle:nth-child(9) { left: 90%; animation-delay: 4.5s; animation-duration: 15s; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: var(--particle-opacity); }
+            90% { opacity: var(--particle-opacity); }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 30px 20px;
+            overflow-y: auto;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--bg-body);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: border-color var(--transition-speed) ease;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: logoGlow 2s ease-in-out infinite alternate;
+            transition: background var(--transition-speed) ease;
+        }
+
+        @keyframes logoGlow {
+            from { box-shadow: 0 0 10px rgba(13, 183, 237, 0.5); }
+            to { box-shadow: 0 0 25px rgba(13, 183, 237, 0.8); }
+        }
+
+        [data-theme="light"] .logo-icon {
+            animation: logoGlowLight 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes logoGlowLight {
+            from { box-shadow: 0 0 10px rgba(0, 119, 182, 0.3); }
+            to { box-shadow: 0 0 25px rgba(0, 119, 182, 0.5); }
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: var(--bg-code);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        .theme-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: var(--bg-body);
+            border-radius: 30px;
+            cursor: pointer;
+            border: 2px solid var(--border-color);
+            transition: all var(--transition-speed) ease;
+            overflow: hidden;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            border-radius: 50%;
+            transition: transform var(--transition-speed) ease;
+            box-shadow: 0 2px 10px var(--shadow-color);
+        }
+
+        [data-theme="light"] .theme-toggle::before {
+            transform: translateX(30px);
+        }
+
+        .toggle-icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .toggle-icons span {
+            transition: opacity var(--transition-speed) ease;
+        }
+
+        [data-theme="dark"] .toggle-icons .sun-icon {
+            opacity: 0.3;
+        }
+
+        [data-theme="dark"] .toggle-icons .moon-icon {
+            opacity: 1;
+        }
+
+        [data-theme="light"] .toggle-icons .sun-icon {
+            opacity: 1;
+        }
+
+        [data-theme="light"] .toggle-icons .moon-icon {
+            opacity: 0.3;
+        }
+
+        .nav-section {
+            margin-bottom: 25px;
+        }
+
+        .nav-section h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            padding-left: 10px;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(13, 183, 237, 0.1);
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        [data-theme="light"] .nav-link:hover {
+            background: rgba(0, 119, 182, 0.1);
+        }
+
+        .nav-link:hover::before {
+            transform: scaleY(1);
+        }
+
+        .nav-link.active {
+            background: rgba(13, 183, 237, 0.15);
+            color: var(--primary);
+        }
+
+        [data-theme="light"] .nav-link.active {
+            background: rgba(0, 119, 182, 0.12);
+        }
+
+        .nav-link.active::before {
+            transform: scaleY(1);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            width: 25px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 40px 50px;
+            min-height: 100vh;
+            transition: margin var(--transition-speed) ease;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 60px 0;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent-purple));
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--text-heading), var(--primary), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleShine 3s ease-in-out infinite;
+            background-size: 200% auto;
+        }
+
+        @keyframes titleShine {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 200% center; }
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .header .badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, rgba(13, 183, 237, 0.2), rgba(139, 92, 246, 0.2));
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            animation: badgePulse 2s ease-in-out infinite;
+            transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        [data-theme="light"] .header .badge {
+            background: linear-gradient(135deg, rgba(0, 119, 182, 0.15), rgba(124, 58, 237, 0.15));
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* Section Styles */
+        .section {
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .section:nth-child(1) { animation-delay: 0.1s; }
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.3s; }
+        .section:nth-child(4) { animation-delay: 0.4s; }
+        .section:nth-child(5) { animation-delay: 0.5s; }
+        .section:nth-child(6) { animation-delay: 0.6s; }
+        .section:nth-child(7) { animation-delay: 0.7s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            transition: border-color var(--transition-speed) ease;
+        }
+
+        .section-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background var(--transition-speed) ease;
+        }
+
+        .section:hover .section-icon {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: var(--glow);
+        }
+
+        .section-icon.blue { background: linear-gradient(135deg, rgba(13, 183, 237, 0.2), rgba(13, 183, 237, 0.05)); color: var(--primary); }
+        .section-icon.green { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05)); color: var(--accent-green); }
+        .section-icon.purple { background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.05)); color: var(--accent-purple); }
+        .section-icon.orange { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05)); color: var(--accent-orange); }
+        .section-icon.pink { background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(236, 72, 153, 0.05)); color: var(--accent-pink); }
+        .section-icon.red { background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.05)); color: var(--accent-red); }
+
+        .section-title h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-heading);
+            transition: color var(--transition-speed) ease;
+        }
+
+        /* Command Cards */
+        .commands-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .command-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .command-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(13, 183, 237, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        [data-theme="light"] .command-card::before {
+            background: linear-gradient(135deg, rgba(0, 119, 182, 0.05), transparent);
+        }
+
+        .command-card:hover {
+            border-color: var(--primary);
+            transform: translateX(10px);
+            box-shadow: 0 10px 40px var(--shadow-color);
+        }
+
+        .command-card:hover::before {
+            opacity: 1;
+        }
+
+        .command-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .command-label .tag {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--tag-bg);
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        .command-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            background: var(--bg-code);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow-x: auto;
+            transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        .command-code code {
+            color: var(--accent-green);
+            white-space: nowrap;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .command-code .keyword { color: var(--accent-purple); }
+        .command-code .flag { color: var(--accent-orange); }
+        .command-code .string { color: var(--accent-green); }
+        .command-code .variable { color: var(--primary); }
+
+        .copy-btn {
+            background: var(--copy-btn-bg);
+            border: none;
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: var(--accent-green);
+            color: #fff;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            transition: border-color var(--transition-speed) ease;
+        }
+
+        th {
+            background: var(--bg-code);
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            transition: background var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        tr {
+            transition: all 0.3s ease;
+        }
+
+        tr:hover {
+            background: var(--table-stripe);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td code {
+            font-family: 'Fira Code', monospace;
+            background: var(--bg-code);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            transition: background var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        /* Search Box */
+        .search-container {
+            position: sticky;
+            top: 0;
+            background: var(--bg-body);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            z-index: 50;
+            transition: background var(--transition-speed) ease;
+        }
+
+        [data-theme="dark"] .search-container {
+            background: rgba(10, 14, 23, 0.9);
+        }
+
+        [data-theme="light"] .search-container {
+            background: rgba(240, 249, 255, 0.9);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--search-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(13, 183, 237, 0.2);
+        }
+
+        [data-theme="light"] .search-box:focus-within {
+            box-shadow: 0 0 20px rgba(0, 119, 182, 0.15);
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-left: 15px;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-icon {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            transition: color var(--transition-speed) ease;
+        }
+
+        /* Keyboard Shortcut Hint */
+        .keyboard-hint {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-left: auto;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .keyboard-hint kbd {
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        /* Mobile Toggle */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 5px 25px rgba(13, 183, 237, 0.4);
+            transition: transform 0.3s ease, box-shadow var(--transition-speed) ease;
+        }
+
+        .mobile-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        [data-theme="light"] .mobile-toggle {
+            box-shadow: 0 5px 25px rgba(0, 119, 182, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            margin-top: 60px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            transition: border-color var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+        }
+
+        .footer .heart {
+            color: var(--accent-red);
+            animation: heartbeat 1s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Scroll to top button */
+        .scroll-top {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            color: var(--primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: translateY(-5px);
+        }
+
+        /* Theme Transition Overlay */
+        .theme-transition-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .theme-transition-overlay.active {
+            opacity: 0.1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 30px 20px;
+            }
+
+            .mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .keyboard-hint {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .section-title h2 {
+                font-size: 1.4rem;
+            }
+
+            .command-code {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .copy-btn {
+                align-self: flex-end;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Transition Overlay -->
+    <div class="theme-transition-overlay" id="themeOverlay"></div>
+
+    <!-- Background Animation -->
+    <div class="bg-animation"></div>
+    
+    <!-- Floating Particles -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <div class="logo-icon">🐳</div>
+            <h1>Docker Notes</h1>
+        </div>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-container">
+            <span class="theme-label">
+                <span>🎨</span>
+                Theme
+            </span>
+            <div class="theme-toggle" id="themeToggle" title="Toggle theme (Ctrl+Shift+T)">
+                <div class="toggle-icons">
+                    <span class="moon-icon">🌙</span>
+                    <span class="sun-icon">☀️</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-section">
+            <h3>Commands</h3>
+            <a href="#container" class="nav-link active">
+                <span class="nav-icon">📦</span>
+                Container Commands
+            </a>
+            <a href="#image" class="nav-link">
+                <span class="nav-icon">🖼️</span>
+                Image Commands
+            </a>
+            <a href="#volume" class="nav-link">
+                <span class="nav-icon">💾</span>
+                Volume Commands
+            </a>
+            <a href="#network" class="nav-link">
+                <span class="nav-icon">🌐</span>
+                Network Commands
+            </a>
+            <a href="#compose" class="nav-link">
+                <span class="nav-icon">🎼</span>
+                Docker Compose
+            </a>
+            <a href="#system" class="nav-link">
+                <span class="nav-icon">⚙️</span>
+                System & Cleanup
+            </a>
+            <a href="#quickref" class="nav-link">
+                <span class="nav-icon">⚡</span>
+                Quick Reference
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <h1>Docker Commands Cheatsheet</h1>
+            <p>A comprehensive guide to essential Docker commands for containers, images, volumes, networks, and more.</p>
+            <span class="badge">📋 Docker Reference Notes</span>
+        </header>
+
+        <!-- Search -->
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search commands...">
+                <span class="keyboard-hint">
+                    <kbd>Ctrl</kbd> + <kbd>K</kbd>
+                </span>
+            </div>
+        </div>
+
+        <!-- Container Commands -->
+        <section class="section" id="container">
+            <div class="section-title">
+                <div class="section-icon blue">📦</div>
+                <h2>Container Commands</h2>
+            </div>
+            <div class="commands-grid">
+                <div class="command-card">
+                    <div class="command-label">Run a container</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Run in detached mode <span class="tag">background</span></div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">-d</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Interactive with terminal</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">-it</span> &lt;image&gt; <span class="string">/bin/bash</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Port mapping (host:container)</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">-p</span> <span class="variable">8080:80</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Named container</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">--name</span> <span class="variable">mycontainer</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove container after exit</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">--rm</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">List running containers</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> ps</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">List all containers</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> ps <span class="flag">-a</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Stop container</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> stop &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Start stopped container</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> start &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Restart container</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> restart &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove container</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> rm &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Force remove running container <span class="tag">force</span></div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> rm <span class="flag">-f</span> &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Enter container shell</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> exec <span class="flag">-it</span> &lt;container&gt; <span class="string">/bin/bash</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">View container logs</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> logs &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Follow logs (real-time)</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> logs <span class="flag">-f</span> &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Container details</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> inspect &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Running processes inside container</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> top &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Resource usage stats</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> stats</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image Commands -->
+        <section class="section" id="image">
+            <div class="section-title">
+                <div class="section-icon green">🖼️</div>
+                <h2>Image Commands</h2>
+            </div>
+            <div class="commands-grid">
+                <div class="command-card">
+                    <div class="command-label">List images</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> images</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Pull image from registry</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> pull &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Push image to registry</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> push &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Build image from Dockerfile</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> build <span class="flag">-t</span> <span class="variable">&lt;name:tag&gt;</span> .</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove image</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> rmi &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Tag an image</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> tag &lt;image&gt; <span class="variable">&lt;new_name&gt;</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Image layer history</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> history &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Export image to file</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> save <span class="flag">-o</span> <span class="string">file.tar</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Import image from file</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> load <span class="flag">-i</span> <span class="string">file.tar</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Volume Commands -->
+        <section class="section" id="volume">
+            <div class="section-title">
+                <div class="section-icon purple">💾</div>
+                <h2>Volume Commands</h2>
+            </div>
+            <div class="commands-grid">
+                <div class="command-card">
+                    <div class="command-label">Create volume</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> volume create &lt;name&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">List volumes</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> volume ls</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Volume details</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> volume inspect &lt;name&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove volume</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> volume rm &lt;name&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove unused volumes</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> volume prune</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Mount named volume</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">-v</span> <span class="variable">&lt;volume&gt;:/path</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Bind mount (host path)</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">-v</span> <span class="variable">/host/path:/container/path</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Read-only mount</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">-v</span> <span class="variable">/path:ro</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Network Commands -->
+        <section class="section" id="network">
+            <div class="section-title">
+                <div class="section-icon orange">🌐</div>
+                <h2>Network Commands</h2>
+            </div>
+            <div class="commands-grid">
+                <div class="command-card">
+                    <div class="command-label">Create network</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> network create &lt;name&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">List networks</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> network ls</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Network details</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> network inspect &lt;name&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove network</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> network rm &lt;name&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove unused networks</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> network prune</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Connect container to network</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> network connect &lt;network&gt; &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Disconnect from network</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> network disconnect &lt;network&gt; &lt;container&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Run with specific network</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">--network</span> &lt;name&gt; &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Use host network</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">--network</span> <span class="variable">host</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">No networking</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> run <span class="flag">--network</span> <span class="variable">none</span> &lt;image&gt;</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Docker Compose Commands -->
+        <section class="section" id="compose">
+            <div class="section-title">
+                <div class="section-icon pink">🎼</div>
+                <h2>Docker Compose Commands</h2>
+            </div>
+            <div class="commands-grid">
+                <div class="command-card">
+                    <div class="command-label">Start services</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> up</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Start in detached mode</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> up <span class="flag">-d</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Rebuild and start</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> up <span class="flag">--build</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Stop and remove containers</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> down</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Stop and remove with volumes</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> down <span class="flag">-v</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">List services</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> ps</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">View logs</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> logs</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Enter service shell</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> exec &lt;service&gt; <span class="string">bash</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Build services</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> build</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Pull images</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> pull</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Restart services</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker-compose</span> restart</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System & Cleanup Commands -->
+        <section class="section" id="system">
+            <div class="section-title">
+                <div class="section-icon red">⚙️</div>
+                <h2>System & Cleanup Commands</h2>
+            </div>
+            <div class="commands-grid">
+                <div class="command-card">
+                    <div class="command-label">Disk usage</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> system df</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove unused data</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> system prune</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Remove all unused (including images) <span class="tag">danger</span></div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> system prune <span class="flag">-a</span></code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">System-wide info</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> info</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="command-card">
+                    <div class="command-label">Docker version</div>
+                    <div class="command-code">
+                        <code><span class="keyword">docker</span> version</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">📋 Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Reference Table -->
+        <section class="section" id="quickref">
+            <div class="section-title">
+                <div class="section-icon blue">⚡</div>
+                <h2>Quick Reference Table</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Command</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Run container</td>
+                            <td><code>docker run -d -p 80:80 nginx</code></td>
+                        </tr>
+                        <tr>
+                            <td>Enter container</td>
+                            <td><code>docker exec -it &lt;id&gt; bash</code></td>
+                        </tr>
+                        <tr>
+                            <td>View logs</td>
+                            <td><code>docker logs -f &lt;id&gt;</code></td>
+                        </tr>
+                        <tr>
+                            <td>Stop all containers</td>
+                            <td><code>docker stop $(docker ps -q)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Remove all containers</td>
+                            <td><code>docker rm $(docker ps -aq)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Remove all images</td>
+                            <td><code>docker rmi $(docker images -q)</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Made with <span class="heart">❤️</span> for Docker enthusiasts</p>
+            <p>📋 Docker Notes - Keep Learning!</p>
+            <!-- <p style="margin-top: 15px; font-size: 0.85rem;">
+                💡 Tip: Press <kbd style="background: var(--bg-code); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-color);">Ctrl</kbd> + <kbd style="background: var(--bg-code); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-color);">Shift</kbd> + <kbd style="background: var(--bg-code); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-color);">T</kbd> to toggle theme
+            </p> -->
+        </footer>
+    </main>
+
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">☰</button>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top" id="scrollTop">↑</button>
+
+    <!-- JavaScript -->
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeOverlay = document.getElementById('themeOverlay');
+        const html = document.documentElement;
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('docker-notes-theme') || 'dark';
+        html.setAttribute('data-theme', savedTheme);
+
+        function toggleTheme() {
+            // Add transition overlay effect
+            themeOverlay.classList.add('active');
+            
+            setTimeout(() => {
+                const currentTheme = html.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                html.setAttribute('data-theme', newTheme);
+                localStorage.setItem('docker-notes-theme', newTheme);
+                
+                setTimeout(() => {
+                    themeOverlay.classList.remove('active');
+                }, 150);
+            }, 150);
+        }
+
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // Copy command function
+        function copyCommand(btn) {
+            const codeElement = btn.parentElement.querySelector('code');
+            const text = codeElement.innerText;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                btn.innerHTML = '✅ Copied!';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.innerHTML = '📋 Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Mobile sidebar toggle
+        const sidebar = document.getElementById('sidebar');
+        const mobileToggle = document.getElementById('mobileToggle');
+
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            mobileToggle.innerHTML = sidebar.classList.contains('active') ? '✕' : '☰';
+        });
+
+        // Close sidebar when clicking a link on mobile
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.remove('active');
+                    mobileToggle.innerHTML = '☰';
+                }
+            });
+        });
+
+        // Active nav link on scroll
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Scroll to top button
+        const scrollTopBtn = document.getElementById('scrollTop');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            document.querySelectorAll('.command-card').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                
+                if (text.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    card.style.animation = 'fadeInUp 0.3s ease forwards';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Also search in table
+            document.querySelectorAll('table tbody tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Animate sections on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+            
+            // Escape to clear search
+            if (e.key === 'Escape') {
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input'));
+                searchInput.blur();
+            }
+
+            // Ctrl/Cmd + Shift + T to toggle theme
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'T') {
+                e.preventDefault();
+                toggleTheme();
+            }
+        });
+
+        // Detect system preference for first-time visitors
+        if (!localStorage.getItem('docker-notes-theme')) {
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            html.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        }
+
+        // Listen for system preference changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (!localStorage.getItem('docker-notes-theme')) {
+                html.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            }
+        });
+    </script>
+</body>
+</html>
